@@ -15,7 +15,7 @@ from backend.services.agmarknet import (
 )
 
 from backend.services.forecasting import (
-    forecast_prices
+    forecast_with_info
 )
 
 from backend.services.geocoding import (
@@ -283,7 +283,7 @@ def price_history(
             analysis_df
         )
 
-        forecast = forecast_prices(
+        forecast, forecast_info = forecast_with_info(
             monthly_history=monthly,
             periods=request.forecast_months
         )
@@ -397,7 +397,15 @@ def price_history(
                                 ]
                             ),
                             2
-                        )
+                        ),
+
+                    "low":
+                        round(float(row["low"]), 2)
+                        if "low" in row and pd.notna(row["low"]) else None,
+
+                    "high":
+                        round(float(row["high"]), 2)
+                        if "high" in row and pd.notna(row["high"]) else None
                 })
 
         return {
@@ -428,6 +436,9 @@ def price_history(
 
             "forecast":
                 forecast_records,
+
+            "forecast_info":
+                forecast_info,
 
             "analysis": {
                 "history_from":

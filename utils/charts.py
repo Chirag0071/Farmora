@@ -13,18 +13,25 @@ COLORS = {
 def build_price_3d_chart(history, present, forecast):
     """Stacked column chart: one column per month, stacked by period.
 
-    history / forecast: DataFrames with date, modal_price.
+    history / forecast: DataFrames with date, modal_price (forecast may also have low, high).
     present: dict with date, modal_price (latest observed price) or None.
     (Function name kept so result.py does not need to change.)
     """
 
     categories = []
     values = {"Past": [], "Present": [], "Future": []}
+    band_up, band_down = [], []   # error-bar sizes (only Future bars have a band)
 
-    def add(label, text, price):
+    def add(label, text, price, low=None, high=None):
         categories.append(text)
         for key in values:
             values[key].append(price if key == label else 0)
+        if label == "Future" and low is not None and high is not None:
+            band_up.append(max(float(high) - price, 0.0))
+            band_down.append(max(price - float(low), 0.0))
+        else:
+            band_up.append(0.0)
+            band_down.append(0.0)
 
     if history is not None and not history.empty:
         for _, r in history.sort_values("date").iterrows():
@@ -35,7 +42,9 @@ def build_price_3d_chart(history, present, forecast):
 
     if forecast is not None and not forecast.empty:
         for _, r in forecast.sort_values("date").iterrows():
-            add("Future", f"{pd.Timestamp(r['date']):%b %y}", float(r["modal_price"]))
+            low = r["low"] if "low" in forecast.columns and pd.notna(r["low"]) else None
+            high = r["high"] if "high" in forecast.columns and pd.notna(r["high"]) else None
+            add("Future", f"{pd.Timestamp(r['date']):%b %y}", float(r["modal_price"]), low, high)
 
     if not categories:
         return None
@@ -45,14 +54,20 @@ def build_price_3d_chart(history, present, forecast):
     for label in ("Past", "Present", "Future"):
         if not any(values[label]):
             continue
-        fig.add_trace(go.Bar(
+        trace = dict(
             x=categories,
             y=values[label],
             name=label,
             marker_color=COLORS[label],
             # hide zero segments from the tooltip
             hovertemplate=f"{label}<br>%{{x}}<br>₹%{{y:,.0f}}/qtl<extra></extra>",
-        ))
+        )
+        if label == "Future" and any(band_up):
+            trace["error_y"] = dict(
+                type="data", symmetric=False, array=band_up, arrayminus=band_down,
+                color="rgba(255,255,255,0.75)", thickness=1.6, width=4,
+            )
+        fig.add_trace(go.Bar(**trace))
 
     fig.update_layout(
         barmode="stack",
