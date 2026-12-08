@@ -383,6 +383,7 @@ def _fetch_offsets(resource_id, state, district, commodity, title_case, offsets,
     def work(offset):
         for attempt in range(6):
             if time.monotonic() > deadline:
+                failed.append(offset)       # time limit hit: count this page as missed (was silent before)
                 return []
             try:
                 data = _request_page(
