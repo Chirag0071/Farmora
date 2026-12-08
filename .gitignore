@@ -6,5 +6,6 @@ __pycache__/
 .vscode/
 .streamlit/secrets.toml
 data/
-
+eval_cache/
 monthly_audit.csv
+evaluation_results.csv
