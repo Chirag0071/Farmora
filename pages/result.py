@@ -74,9 +74,9 @@ arrival_date = prediction.get(
 st.markdown(
     """
     <div class="glass-card">
-        <h1>📊 Farmora Results</h1>
+        <h1>📊 Your Crop Price Report</h1>
         <p>
-            Crop price analysis with historical observations and future forecasts.
+            How your crop has sold in your district, and where its price may be heading over the next 12 months.
         </p>
     </div>
     """,
@@ -89,7 +89,7 @@ st.markdown(
 # ============================================================
 
 st.write(
-    "### Prediction Details"
+    "### Your Crop at a Glance"
 )
 
 
@@ -122,7 +122,7 @@ c4.metric(
 # ============================================================
 
 with st.spinner(
-    "Fetching AGMARKNET price data..."
+    "Fetching your prices from AGMARKNET. A new crop or district can take a few minutes..."
 ):
 
     try:
@@ -155,7 +155,7 @@ with st.spinner(
     except requests.exceptions.RequestException as exc:
 
         st.error(
-            "Couldn't reach the FastAPI backend."
+            "We couldn't reach the Farmora backend. Please make sure it is running and try again."
         )
 
         st.code(
@@ -179,7 +179,7 @@ if response.status_code != 200:
         detail = response.text
 
     st.error(
-        f"Prediction failed: {detail}"
+        f"We could not get your prices: {detail}"
     )
 
     st.stop()
@@ -200,7 +200,7 @@ latest = price_data.get(
 if latest:
 
     st.write(
-        "### 💰 Current Mandi Price"
+        "### 💰 Latest Mandi Price"
     )
 
     m1, m2, m3 = st.columns(3)
@@ -211,13 +211,13 @@ if latest:
         except (TypeError, ValueError):
             return "N/A"
 
-    m1.metric("Min Price (₹/qtl)", _fmt(latest.get("min_price")))
-    m2.metric("Modal Price (₹/qtl)", _fmt(latest.get("modal_price")))
-    m3.metric("Max Price (₹/qtl)", _fmt(latest.get("max_price")))
+    m1.metric("Lowest (₹/qtl)", _fmt(latest.get("min_price")))
+    m2.metric("Most Common (₹/qtl)", _fmt(latest.get("modal_price")))
+    m3.metric("Highest (₹/qtl)", _fmt(latest.get("max_price")))
 
     st.caption(
-        f"Market: {latest['market']} • "
-        f"Date: {latest['date']}"
+        f"Reported by {latest['market']} mandi on {latest['date']}. "
+        f"The most common price is the one most sales were made at (also called the modal price)."
     )
 
 
@@ -275,10 +275,9 @@ if arrival_date:
 
         latest_date = latest["date"] if latest else None
         st.info(
-            "No mandi reported a price for this crop in this district on the selected date "
-            "(markets don't report every day, and today's prices appear only after the mandi "
-            "uploads them). "
-            + (f"The most recent available price is from {latest_date}." if latest_date else "")
+            "No mandi reported a price for this crop in this district on that date. "
+            "Mandis do not report every day, and today's prices appear only after they are uploaded. "
+            + (f"The latest price we have is from {latest_date}." if latest_date else "")
         )
 
 
@@ -286,7 +285,7 @@ if arrival_date:
 # PAST, PRESENT AND FUTURE PRICE LINE GRAPH
 # ============================================================
 
-st.write("### 📈 Past, Present & Future Price")
+st.write("### 📈 Price Journey: Past, Present and the Next 12 Months")
 
 history = pd.DataFrame(price_data.get("monthly_history", []))
 forecast = pd.DataFrame(price_data.get("forecast", []))
@@ -309,23 +308,38 @@ chart = build_price_3d_chart(history, present_point, forecast)
 if chart is not None:
     st.plotly_chart(chart, width="stretch")
     st.caption(
-        "Blue = past monthly average modal prices, amber = latest observed (present) price, "
-        "green = forecast. "
-        "Forecast values are statistical estimates, not guaranteed market prices."
+        "Blue = the typical price of each past month, amber = the latest price, "
+        "green = our estimate for the next 12 months. "
+        "The estimate comes from past prices only. It is a guide, not a guaranteed market price."
     )
+
+    info = price_data.get("forecast_info") or {}
+    chosen = info.get("chosen_mape")
+    if chosen is not None:
+        better = info.get("better_than_naive_pct")
+        coverage = info.get("interval_coverage")
+        line = f"**How reliable is this estimate?** When we tested this method on past years, its estimates were off by about {chosen:.1f}% on average, looking 1 to 12 months ahead (method: {info.get('model')})."
+        if better is not None:
+            line += (f" That is {abs(better):.0f}% {'better' if better >= 0 else 'worse'} "
+                     f"than simply assuming the price stays the same.")
+        if coverage:
+            line += f" The white bars on the green columns show the likely range: in our tests about {coverage}% of real prices landed inside such a range. A wider bar means a less certain estimate."
+        st.info(line)
+    elif forecast.shape[0]:
+        st.caption("There is not enough price history to measure how reliable the estimate is for this crop and district.")
 else:
-    st.info("No historical or forecast price series is available for this selection.")
+    st.info("We do not have enough price data to draw a chart for this selection.")
 
 
 # ============================================================
 # MARKET LOCATIONS (keep locations; do not display coordinates)
 # ============================================================
 
-st.write("### 🗺️ Mandi Locations")
-st.caption("All mandi markets reporting prices in the selected district.")
+st.write("### 🗺️ Mandis Near You")
+st.caption("The mandis of your district that report prices. A market marked “(town area)” is shown at its town centre, because the exact mandi is not mapped yet.")
 
 locations = []
-with st.spinner("Locating mandi markets (the first lookup for a district can take a minute)..."):
+with st.spinner("Finding the mandis on the map. The first time can take a minute..."):
     try:
         map_response = requests.post(
             f"{API_BASE}/market-locations",
@@ -335,9 +349,9 @@ with st.spinner("Locating mandi markets (the first lookup for a district can tak
         if map_response.status_code == 200:
             locations = map_response.json().get("locations", [])
         else:
-            st.info("Market locations are temporarily unavailable for this selection.")
+            st.info("The map is not available right now. Your price report is not affected.")
     except requests.exceptions.RequestException:
-        st.info("Could not connect to the market-location service. Price results remain available.")
+        st.info("We could not reach the map service. Your price report is not affected.")
 
 if locations:
     locations_df = pd.DataFrame(locations)
@@ -356,15 +370,15 @@ if locations:
         if not valid_map.empty:
             st.pydeck_chart(build_market_map(valid_map), height=480)
             st.caption(
-                f"{len(valid_map)} mandi markets in {district}. "
+                f"{len(valid_map)} mandis found in {district}. "
                 "Hover over a red dot to see the market name."
             )
         else:
-            st.info("Location coordinates were not available for these markets.")
+            st.info("We could not find the positions of these mandis.")
     else:
-        st.info("Location coordinates were not available for these markets.")
+        st.info("We could not find the positions of these mandis.")
 else:
-    st.info("No mandi locations were found for this selection.")
+    st.info("We could not find any mandi locations for this district.")
 
 
 # ============================================================
@@ -399,7 +413,7 @@ if (
     )
 
     st.write(
-        "### 💵 Estimated Profit / Loss"
+        "### 💵 Will It Pay? Estimated Profit / Loss"
     )
 
     p1, p2, p3 = st.columns(3)
@@ -410,32 +424,33 @@ if (
     )
 
     p2.metric(
-        "Average Forecast Price",
+        "Average Estimated Price",
         f"₹{predicted_average:,.0f}/qtl"
     )
 
     p3.metric(
-        "Estimated Difference",
+        "Profit / Loss (per qtl)",
         f"₹{average_difference:,.0f}/qtl"
     )
 
     if average_difference >= 0:
 
         st.success(
-            f"Estimated average margin: "
-            f"₹{average_difference:,.2f}/qtl"
+            f"Good news: on average, the estimated price is ₹{average_difference:,.2f}/qtl "
+            f"above your production cost."
         )
 
     else:
 
         st.warning(
-            f"Estimated average loss: "
-            f"₹{abs(average_difference):,.2f}/qtl"
+            f"Heads up: on average, the estimated price is ₹{abs(average_difference):,.2f}/qtl "
+            f"below your production cost. Compare the months on the chart, or look at other crops below."
         )
 
     st.caption(
-        f"Final forecast difference: "
-        f"₹{final_difference:,.2f}/qtl"
+        f"This uses the average of the next 12 months. In the last month of the estimate "
+        f"the difference is ₹{final_difference:,.2f}/qtl. "
+        f"These are estimates, not a guaranteed profit or loss."
     )
 
 
@@ -443,8 +458,8 @@ if (
 # SUGGESTIONS PAGE LINK
 # ============================================================
 
-st.write("### 🌱 Crop Suggestions")
-st.caption("Open a separate page to review market-based crop suggestions for this district.")
+st.write("### 🌱 Looking for Other Options?")
+st.caption("See which other crops are trading actively in your district.")
 if st.button("View Crop Suggestions →", type="primary", width="stretch"):
     st.switch_page("pages/suggestions.py")
 
@@ -457,7 +472,7 @@ st.write("")
 
 
 if st.button(
-    "← Back to Prediction",
+    "← Check Another Crop",
     width="stretch"
 ):
 

@@ -5,7 +5,7 @@ st.markdown(
     """
     <div class="hero">
     <h1>
-    Farmora 🌾 : Smart Crop Suggestion<br>
+    Farmora 🌾 : Smart Crop Price forecasting<br>
             System
         </h1>
     <p>Forecasting Harvests, Empowering Indian Farmers

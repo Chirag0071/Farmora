@@ -27,7 +27,8 @@ st.markdown(
     <div class="glass-card">
         <h1>🌱 Crop Prediction</h1>
         <p>
-            Enter the required details to get crop market insights.
+            Tell us where you farm and what you grow. We will bring up the latest mandi prices
+            and show how they have moved and where they may be heading.
         </p>
     </div>
     """,
@@ -107,14 +108,14 @@ def get_india_states():
 
     try:
 
-        with st.spinner("Loading states from AGMARKNET (first load can take a minute)..."):
+        with st.spinner("Getting the list of states from AGMARKNET (the first load can take a minute)..."):
             return _load_states()
 
     except Exception as exc:
 
         st.error(
-            "Could not load states from AGMARKNET. "
-            "Make sure the backend is running and your API key is valid, then reload."
+            "We could not load the list of states. "
+            "Please check that the Farmora backend is running and your API key is valid, then reload this page."
         )
         st.caption(str(exc))
 
@@ -153,12 +154,12 @@ col1, col2 = st.columns(2)
 with col1:
 
     state = st.selectbox(
-        "Select State",
-        ["Select State"] +
+        "Choose your state",
+        ["Choose your state"] +
         india_states
     )
 
-    if state != "Select State":
+    if state != "Choose your state":
 
         districts = get_state_districts(
             state
@@ -169,25 +170,25 @@ with col1:
         districts = []
 
     if (
-        state != "Select State"
+        state != "Choose your state"
         and districts
     ):
 
         district = st.selectbox(
-            "Select District",
-            ["Select District"] +
+            "Choose your district",
+            ["Choose your district"] +
             districts
         )
 
     else:
 
         district = st.text_input(
-            "Enter District"
+            "Type your district"
         )
 
     crop = st.selectbox(
-        "Select Crop",
-        ["Select Crop"] +
+        "Choose your crop",
+        ["Choose your crop"] +
         INDIA_CROPS
     )
 
@@ -195,15 +196,19 @@ with col1:
 with col2:
 
     production_cost = st.number_input(
-        "Production Cost (₹/qtl)",
+        "Your production cost (₹ per quintal)",
         min_value=0.0,
         value=0.0,
-        step=100.0
+        step=100.0,
+        help="Roughly what it costs you to grow one quintal (100 kg) of this crop. "
+             "We compare it with the estimated price to show a possible profit or loss."
     )
 
     arrival_date = st.date_input(
-        "Historical Arrival Date (Optional)",
-        value=None
+        "Check a past date (optional)",
+        value=None,
+        help="Pick a past date to see what each mandi paid on that day. "
+             "Your chart and estimate will then use only the data up to that date."
     )
 
 
@@ -212,30 +217,30 @@ with col2:
 # ============================================================
 
 if st.button(
-    "Show Details",
+    "Show My Price Outlook",
     type="primary",
     width="stretch"
 ):
 
-    if state == "Select State":
+    if state == "Choose your state":
 
         st.warning(
-            "Please select a state."
+            "Please choose your state to continue."
         )
 
     elif (
         not district
-        or district == "Select District"
+        or district == "Choose your district"
     ):
 
         st.warning(
-            "Please enter a district."
+            "Please choose or type your district to continue."
         )
 
-    elif crop == "Select Crop":
+    elif crop == "Choose your crop":
 
         st.warning(
-            "Please select a crop."
+            "Please choose your crop to continue."
         )
 
     else:

@@ -5,52 +5,63 @@ st.markdown(
     """
     <div class="glass-card">
 
-    <h1>❓ Help</h1>
+    <h1>❓ Help Centre</h1>
 
-    <h2>🚀 Quick start</h2>
+    <p>New here? You can be looking at your first price report in under a minute.</p>
+
+    <h2>🚀 Get started in 7 steps</h2>
     <ol>
-        <li><b>Home</b> – click <b>Predict Now</b> (or open <b>Predict</b> from the sidebar).</li>
-        <li><b>Select State</b> – choose your state from the dropdown.</li>
-        <li><b>Select District</b> – pick your district. If the list does not load, type the district name instead.</li>
-        <li><b>Select Crop</b> – choose the crop you want to analyse.</li>
-        <li><b>Production Cost (₹/qtl)</b> – enter your approximate cost to produce one quintal (100 kg).</li>
-        <li><b>Historical Arrival Date</b> <i>(optional)</i> – choose a date to see what each mandi paid on that day.</li>
-        <li>Click <b>Show Details</b> to open the results.</li>
+        <li>On the <b>Home</b> page, click <b>Check My Crop Price</b>, or open <b>Predict</b> from the menu.</li>
+        <li><b>Choose your state</b> from the list.</li>
+        <li><b>Choose your district.</b> If the list does not load, just type the name.</li>
+        <li><b>Choose your crop.</b></li>
+        <li><b>Enter your production cost</b>, roughly what it costs you to grow one quintal (100 kg).</li>
+        <li><b>Optional:</b> pick a past date to see what each mandi paid on that day.
+            Your chart and estimate will then use only the data up to that date.</li>
+        <li>Click <b>Show My Price Outlook</b>.</li>
     </ol>
 
-    <h2>📊 Reading the results</h2>
+    <h2>📊 Understanding your report</h2>
     <ul>
-        <li><b>Current Mandi Price</b> – the latest price found for your crop:
-            <i>Min</i> and <i>Max</i> are the lowest and highest sale prices, <i>Modal</i> is the most common one.
+        <li><b>Latest Mandi Price</b> – the most recent price found for your crop.
+            <i>Lowest</i> and <i>Highest</i> are the extremes, and <i>Most Common</i> (called the modal price) is what most sales were made at.
             All prices are in ₹ per quintal.</li>
-        <li><b>Prices on selected date</b> – a table of market, variety, grade and prices for that day.
-            If no mandi reported that day, the latest available date is mentioned instead.</li>
-        <li><b>Past, Present &amp; Future Price</b> – stacked columns:
-            <span style="color:#4da3ff"><b>blue</b></span> = past monthly averages,
-            <span style="color:#ffb703"><b>amber</b></span> = latest observed price,
-            <span style="color:#2ecc71"><b>green</b></span> = 12‑month estimate. Hover a column for the exact value.</li>
-        <li><b>Mandi Locations</b> – every mandi reporting in your district. Hover over a red dot to see the market name; drag to pan and scroll to zoom.</li>
-        <li><b>Estimated Profit / Loss</b> – average forecast price minus your production cost. Positive means an estimated margin, negative an estimated loss, per quintal.</li>
-        <li><b>Crop Suggestions</b> – click <b>View Crop Suggestions</b> to see other crops in your district ranked by market activity.</li>
+        <li><b>Prices on your chosen date</b> – every mandi that reported that day, with variety, grade and price.
+            If nobody reported, we show the latest date that has data.</li>
+        <li><b>Price Journey chart</b> – one column for every month:
+            <span style="color:#4da3ff"><b>blue</b></span> is the past,
+            <span style="color:#ffb703"><b>amber</b></span> is the latest price, and
+            <span style="color:#2ecc71"><b>green</b></span> is our estimate for the next 12 months.
+            The <b>white bars</b> show the likely range. The wider the bar, the less certain the estimate.
+            Hover over any column to see its exact value.</li>
+        <li><b>How reliable is this estimate?</b> – how far off our method was, on average, when we tested it on past years.
+            A smaller number means you can lean on the estimate more.</li>
+        <li><b>Mandis Near You</b> – red dots mark the mandis of your district. Hover for the name, drag to move the map and scroll to zoom.</li>
+        <li><b>Will It Pay?</b> – the average estimated price minus your production cost, per quintal.
+            Green means an estimated profit, orange means an estimated loss.</li>
+        <li><b>Crop Suggestions</b> – other crops that are trading actively in your district.</li>
     </ul>
 
-    <h2>🛠️ Troubleshooting</h2>
+    <h2>🛠️ Something not working? Quick fixes</h2>
     <ul>
-        <li><b>"Couldn't reach the FastAPI backend"</b> – the backend is not running. Start it with
-            <code>uvicorn backend.main:app --port 8000</code>.</li>
+        <li><b>"Couldn't reach the Farmora backend"</b> – the backend is not running. Start it with
+            <code>uvicorn backend.main:app --port 8000</code> and try again.</li>
         <li><b>"AGMARKNET_API_KEY is missing"</b> – add your data.gov.in key to the <code>.env</code> file and restart the backend.</li>
-        <li><b>"No price data found"</b> – the crop may not be traded in that district, or is listed under a different name. Try another crop or a nearby district.</li>
-        <li><b>No record for my date</b> – mandis do not report every day, and today's prices appear only after upload. Try a nearby date.</li>
-        <li><b>The map takes long to appear</b> – the first lookup for a district locates each market one by one (about one per second). Later visits are fast because results are saved.</li>
-        <li><b>Some markets are missing on the map</b> – small mandis can't always be found by name and are skipped rather than shown in the wrong place.</li>
-        <li><b>API timeout</b> – the government API is sometimes slow. Wait a moment and try again; saved data is used when it is unavailable.</li>
+        <li><b>"No price data found"</b> – your crop may not be traded in that district, or it is listed under another name.
+            Try another crop or a nearby district.</li>
+        <li><b>No price for my date</b> – mandis do not report every day, and today's prices appear only after they are uploaded. Try a nearby date.</li>
+        <li><b>The first report is slow</b> – we are downloading the full price history from the government. A new crop and district can take a few minutes. Repeat visits are much faster.</li>
+        <li><b>The map is slow</b> – the first time, each market is looked up one by one. After that it loads quickly while the app is running.</li>
+        <li><b>A mandi is missing from the map</b> – if we cannot find its real position, we leave it out rather than show it in the wrong place.
+            A market marked “(town area)” is shown at its town centre because the exact mandi is not mapped yet.</li>
+        <li><b>The government server is busy</b> – it sometimes slows down or limits requests. Wait a minute and try again.</li>
     </ul>
 
-    <h2>💡 Tips</h2>
+    <h2>💡 Tips for the best results</h2>
     <ul>
-        <li>Enter a realistic production cost – it directly drives the profit/loss estimate.</li>
-        <li>Forecasts are estimates from past trends, not guarantees. Compare with local mandi rates before you decide.</li>
-        <li>All fields marked as required must be filled before <b>Show Details</b> works; a warning tells you what is missing.</li>
+        <li>Enter a realistic production cost. It decides whether your report shows a profit or a loss.</li>
+        <li>Check the reliability note under the chart before you rely on an estimate.</li>
+        <li>Use the estimate as one input, and compare it with your local mandi rate before you decide.</li>
     </ul>
 
     </div>

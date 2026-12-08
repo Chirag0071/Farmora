@@ -28,11 +28,11 @@ def app():
     if "prediction" not in st.session_state:
 
         st.warning(
-            "Please complete a prediction first."
+            "Check a crop first, and we will show you what else is trading actively in that district."
         )
 
         if st.button(
-            "Go to Prediction",
+            "Check a Crop First",
             width="content",
         ):
 
@@ -55,7 +55,7 @@ def app():
         <div class="glass-card">
             <h3>📍 {district}, {state}</h3>
             <p>
-                Selected crop:
+                You checked:
                 <b>{selected_crop}</b>
             </p>
         </div>
@@ -72,7 +72,7 @@ def app():
     try:
 
         with st.spinner(
-            "Analyzing available market data..."
+            "Looking through the mandi records of your district..."
         ):
 
             response = requests.post(
@@ -89,7 +89,7 @@ def app():
     except requests.exceptions.RequestException as exc:
 
         st.error(
-            f"Unable to generate suggestions: {exc}"
+            f"We could not load the suggestions. Please check that the Farmora backend is running and try again. ({exc})"
         )
 
         return
@@ -97,7 +97,7 @@ def app():
     except Exception as exc:
 
         st.error(
-            f"Unexpected error: {exc}"
+            f"Something went wrong while loading the suggestions: {exc}"
         )
 
         return
@@ -105,14 +105,14 @@ def app():
     if not suggestions:
 
         st.info(
-            "No crop suggestions are available "
-            "for this location."
+            "We could not find enough market activity to suggest crops for this district right now. "
+            "Please try a nearby district or check again later."
         )
 
         return
 
-    st.subheader("🌾 Crops Showing Market Activity")
-    st.caption("These are market-data indicators based on available AGMARKNET observations, not guaranteed demand or agronomic advice.")
+    st.subheader("🌾 Crops Trading Actively in Your District")
+    st.caption("Ranked from the AGMARKNET mandi records of your district: how many mandis trade the crop, how often it is reported and how its price has been moving. This shows market activity, not guaranteed demand, and it is not farming advice.")
 
     for index, item in enumerate(
         suggestions,
@@ -142,9 +142,9 @@ def app():
         card = (
             '<div class="glass-card">'
             f"<h3>{index}. 🌱 {crop_name}</h3>"
-            f"<p>Average market price: <b>₹{average_price:,.0f}</b></p>"
-            f"<p>Markets: <b>{market_count}</b></p>"
-            f"<p>Market observations: <b>{observations}</b></p>"
+            f"<p>Average price: <b>₹{average_price:,.0f}</b> per quintal</p>"
+            f"<p>Mandis trading it: <b>{market_count}</b></p>"
+            f"<p>Price records used: <b>{observations}</b></p>"
             "</div>"
         )
 

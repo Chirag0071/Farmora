@@ -8,59 +8,64 @@ st.markdown(
     <h1>ℹ️ About Farmora</h1>
 
     <p>
-    Farmora is a Smart Crop Price &amp; Suggestion System for Indian farmers.
-    It turns public mandi price data into simple, visual insights so farmers can
-    judge when and where their crop is likely to sell well.
+    Every season, farmers decide what to grow and when to sell with very little to go on.
+    Farmora puts the numbers in your hands. It takes the official mandi prices published by
+    the Government of India and turns them into a clear picture: what your crop has sold for,
+    how its price rises and falls through the year, and where it may be heading next.
     </p>
 
-    <h2>🎯 Objective</h2>
+    <h2>🎯 Our mission</h2>
     <p>
-    Give farmers a clear picture of current mandi prices, recent price trends,
-    an estimated price outlook and nearby markets, so that selling and planting
-    decisions are backed by data.
+    To help every farmer plan with facts instead of guesswork, so that a good crop also
+    turns into a good price.
     </p>
 
-    <h2>✨ What Farmora does</h2>
+    <h2>✨ What you can do with Farmora</h2>
     <ul>
-        <li>Shows the latest <b>min, modal and max mandi prices</b> for your crop and district.</li>
-        <li>Looks up prices for a <b>chosen past date</b>, market by market.</li>
-        <li>Plots <b>past, present and future prices</b> in one stacked column chart.</li>
-        <li>Estimates <b>profit or loss per quintal</b> against your production cost.</li>
-        <li>Maps <b>every mandi in the district</b> – hover a red dot to see its name.</li>
-        <li>Suggests <b>other crops showing strong market activity</b> in your district.</li>
+        <li><b>See today's price.</b> Check the latest lowest, most common and highest mandi price for your crop and district.</li>
+        <li><b>Look back in time.</b> Pick any past date and see what every mandi paid that day.</li>
+        <li><b>Understand the seasons.</b> View the price of your crop month by month since 2015 and spot when it usually rises and falls.</li>
+        <li><b>Look ahead.</b> Get an estimate for the next 12 months, with a range that shows how certain it is.</li>
+        <li><b>Check if it pays.</b> Compare the estimated price with your production cost to see a possible profit or loss per quintal.</li>
+        <li><b>Find your mandis.</b> See the mandis of your district on a map.</li>
+        <li><b>Explore other crops.</b> Discover which other crops are trading actively near you.</li>
     </ul>
 
     <h2>🔄 How it works</h2>
     <ol>
-        <li>You enter state, district, crop and production cost.</li>
-        <li>The FastAPI backend fetches daily prices from the <b>AGMARKNET</b> API on data.gov.in
-            (live daily prices plus a historical archive) and saves a local copy.</li>
-        <li>Prices are cleaned and averaged per month.</li>
-        <li>A <b>damped linear trend</b> over the latest 12 months gives the 12‑month estimate.
-            This is a simple statistical baseline, not a trained machine‑learning model.</li>
-        <li>Market names are located with OpenStreetMap and shown on the map.</li>
-        <li>Crops in the district are scored on observations, number of markets, average price and recent trend.</li>
+        <li><b>You tell us</b> your state, district, crop and production cost.</li>
+        <li><b>We fetch the prices</b> from AGMARKNET on data.gov.in, the government's own record of daily mandi prices.
+            The prices are shown exactly as published.</li>
+        <li><b>We summarise</b> the daily prices into one typical price for every month, starting from 2015.</li>
+        <li><b>We learn the pattern.</b> Farmora studies the long-term trend and the yearly seasonal pattern of your crop
+            in your district. Several forecasting methods are tried on past years, and the one that
+            predicted best is used for your estimate.</li>
+        <li><b>We show how reliable it is.</b> The typical error found in that test is shown right next to the result,
+            so you always know how much to trust it.</li>
     </ol>
 
-    <h2>🛠️ Technologies</h2>
+    <h2>🛠️ Built with</h2>
     <p>
-    Python 3.11 • Streamlit • FastAPI • Uvicorn • Pandas • NumPy • Plotly • pydeck •
-    AGMARKNET (data.gov.in) • OpenStreetMap Nominatim
+    Python • Streamlit • FastAPI • Pandas • NumPy • scikit-learn • Plotly • pydeck •
+    AGMARKNET (data.gov.in) • OpenStreetMap
     </p>
 
-    <h2>⚠️ Limitations &amp; disclaimer</h2>
+    <h2>⚠️ Good to know</h2>
     <ul>
-        <li>Forecasts are estimates from past prices only – no weather, seasonality or policy data.</li>
-        <li>The public API may return limited records, so some crops or districts have sparse data.</li>
-        <li>Crop suggestions reflect market activity, not soil suitability or agronomic advice.</li>
-        <li>Farmora is not financial advice. Always confirm prices with your local mandi.</li>
+        <li>Estimates are based on past mandi prices only. Weather, crop arrivals, government policy and exports are not included, so real prices can differ.</li>
+        <li>Some crops are steadier than others. A crop whose price swings sharply, such as potato, is harder to predict, and the result page tells you how much to trust each estimate.</li>
+        <li>The further ahead we look, the less certain the estimate. That is why the range widens over time.</li>
+        <li>In some districts only a few mandis report prices, so the data can be thin.</li>
+        <li>Map positions come from OpenStreetMap. When the exact market is not mapped, the town centre is shown.</li>
+        <li>Crop suggestions are based on market activity, not on soil or farming advice.</li>
+        <li>Farmora is a planning aid, not financial advice. Please confirm prices at your local mandi before you decide.</li>
     </ul>
 
-    <h2>👨‍💻 Developer</h2>
+    <h2>👨‍💻 Meet the developer</h2>
     <p>
-    Built by <b>Chirag</b> –
+    Farmora is built by <b>Chirag</b> –
     <a href="https://github.com/Chirag0071" style="color:#ffb703">github.com/Chirag0071</a><br>
-    Licensed under the MIT License.
+    Open source under the MIT License.
     </p>
 
     </div>
